@@ -42,6 +42,35 @@ function is_admin() {
     return $user && $user['role'] === 'admin';
 }
 
+function can_touch($ticket) {
+    if (is_admin()) {
+        return true;
+    }
+    $user = current_user();
+    return $user && isset($ticket['user_id']) && (int) $ticket['user_id'] === (int) $user['id'];
+}
+
+function find_ticket($id, $deleted = false) {
+    $sql = 'SELECT t.*, u.name AS author
+            FROM tickets t
+            JOIN users u ON u.id = t.user_id
+            WHERE t.id = ?';
+    $sql .= $deleted ? ' AND t.deleted_at IS NOT NULL' : ' AND t.deleted_at IS NULL';
+
+    $statement = db()->prepare($sql);
+    $statement->execute(array((int) $id));
+    $ticket = $statement->fetch();
+
+    if (!$ticket || !can_touch($ticket)) {
+        render_page('error', array(
+            'title' => 'Ticket introuvable',
+            'message' => "Ce ticket n'existe pas ou n'est plus accessible."
+        ), 404);
+        exit;
+    }
+    return $ticket;
+}
+
 function require_login() {
     if (current_user() === null) {
         redirect('/login');

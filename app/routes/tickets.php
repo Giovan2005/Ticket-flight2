@@ -84,4 +84,38 @@ function page_tickets_list() {
     ));
 }
 
+function page_ticket_show($id) {
+    require_login();
+    $ticket = find_ticket($id);
+
+    $statement = db()->prepare(
+        'SELECT a.*, u.name AS who
+         FROM audit_log a
+         LEFT JOIN users u ON u.id = a.user_id
+         WHERE a.ticket_id = ?
+         ORDER BY a.id DESC'
+    );
+    $statement->execute(array($ticket['id']));
+    $history = $statement->fetchAll();
+
+    $back = '/tickets';
+    if (isset($_SESSION['list_qs']) && $_SESSION['list_qs'] !== '') {
+        $back = '/tickets?' . $_SESSION['list_qs'];
+    }
+
+    render_page('ticket_show', array(
+        'title' => $ticket['title'],
+        'ticket' => $ticket,
+        't' => $ticket,
+        'history' => $history,
+        'back' => $back,
+        'crumbs' => array(
+            array('Accueil', '/'),
+            array('Tickets', $back),
+            array('Ticket #' . $ticket['id'], null)
+        )
+    ));
+}
+
 Flight::route('GET /tickets', 'page_tickets_list');
+Flight::route('GET /tickets/@id:[0-9]+', 'page_ticket_show');

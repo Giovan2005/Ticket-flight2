@@ -107,3 +107,31 @@ td {
   background: #fff;
   text-align: center;
 }
+
+.ticket-detail dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  max-width: 700px;
+}
+
+.ticket-detail dt {
+  font-weight: 700;
+}
+
+.ticket-detail dd {
+  margin: 0;
+}
+
+.ticket-detail .btn {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #172554;
+  text-decoration: none;
+}
+
+.ticket-detail .danger {
+  border-color: #991b1b;
+  color: #991b1b;
+}

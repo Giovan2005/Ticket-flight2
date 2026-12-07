@@ -1,0 +1,4 @@
+vendor/
+data/app.sqlite
+data/mails.log
+app/routes/dev_login.php

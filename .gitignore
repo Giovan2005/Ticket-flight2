@@ -1,2 +1,3 @@
 /data/app.sqlite
 /app/config/config.php
+/data/sessions/

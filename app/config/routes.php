@@ -11,3 +11,4 @@ use flight\net\Router;
 $router->get('/', function() use ($app) {
 	$app->render('welcome');
 });
+require __DIR__ . '/../routes/auth.php';

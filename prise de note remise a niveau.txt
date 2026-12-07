@@ -1,0 +1,46 @@
+chose a savoir:
+Authentification:
+    inscription
+    connexion et deconnexion; mot de passe oublie;
+    session ou jeton
+    verification de l'adresse e-mail
+
+les pieges:
+    Mot de passe en claire en base
+    Jeton sans date d'expiration
+    Erreur trop precise(e-mail connu)
+
+Etre connecte ne donne pas tous les droits
+
+les elements pour les autorisations lors de l'Authentification:
+    les elements typiques:
+        Roles 
+        page proteges 
+        routes d'api proteges 
+        Droits par Authentification
+        Propriete des donnees
+    les pieges a eviter:
+        controle uniquement ote intterface
+        Role envoye par le client
+        Route d'api oubliee
+        acces aux donnees d'aitru par l'id
+        Trop de role a maintenant
+L'utilsateur doit toujours saboir ou il est et comment repartir
+pieges a eviter:
+    meme menu pour tous les Rolesaucun retour arrire possilbe
+    liens morts
+    etat perdu au rafraichissement
+
+les elements typiques:
+    Tableau ou cartes
+    tri par colonne
+    Recherche
+    Filtres 
+    Paginations
+
+pieges:
+    tout charger d'un seul coup 
+    Recherche a chaque frappe sans delai
+    Tri limite a la paeg courante
+    Liste vide dsnd mrddshr 
+    filtre perdus au retour

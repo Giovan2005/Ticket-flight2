@@ -150,6 +150,87 @@ function csrf_field() {
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
 
+function form_once_field() {
+    if (!isset($_SESSION['ticket_form_once'])) {
+        $_SESSION['ticket_form_once'] = bin2hex(random_bytes(16));
+    }
+    return '<input type="hidden" name="form_once" value="' . e($_SESSION['ticket_form_once']) . '">';
+}
+
+function consume_form_once() {
+    $submitted = isset($_POST['form_once']) && is_string($_POST['form_once'])
+        ? $_POST['form_once']
+        : '';
+    $current = isset($_SESSION['ticket_form_once'])
+        ? $_SESSION['ticket_form_once']
+        : '';
+
+    if ($submitted === '' || $current === '' || !hash_equals($current, $submitted)) {
+        return false;
+    }
+    unset($_SESSION['ticket_form_once']);
+    return true;
+}
+
+function post($name) {
+    if (isset($_POST[$name]) && is_string($_POST[$name])) {
+        return trim($_POST[$name]);
+    }
+    return '';
+}
+
+function validate_ticket() {
+    $data = array(
+        'title' => post('title'),
+        'description' => post('description'),
+        'priority' => post('priority'),
+        'status' => post('status')
+    );
+    if ($data['priority'] === '') {
+        $data['priority'] = 'medium';
+    }
+    if ($data['status'] === '') {
+        $data['status'] = 'open';
+    }
+
+    $errors = array();
+    if (mb_strlen($data['title']) < 3 || mb_strlen($data['title']) > 120) {
+        $errors['title'] = 'Le titre doit contenir entre 3 et 120 caracteres.';
+    }
+    if (mb_strlen($data['description']) > 2000) {
+        $errors['description'] = 'La description ne doit pas dépasser 2000 caracteres.';
+    }
+    if (!isset(PRIORITIES[$data['priority']])) {
+        $errors['priority'] = 'Priorite invalide.';
+    }
+    if (!isset(STATUSES[$data['status']])) {
+        $errors['status'] = 'Statut invalide.';
+    }
+    return array('data' => $data, 'errors' => $errors);
+}
+
+function verify_csrf() {
+    $token = post('csrf_token');
+    if ($token === '' || !isset($_SESSION['csrf_token']) ||
+        !hash_equals($_SESSION['csrf_token'], $token)) {
+        return false;
+    }
+    return true;
+}
+
+function audit($action, $ticket_id, $details) {
+    $user = current_user();
+    $statement = db()->prepare(
+        'INSERT INTO audit_log(user_id, action, ticket_id, details) VALUES(?, ?, ?, ?)'
+    );
+    $statement->execute(array(
+        $user ? $user['id'] : null,
+        $action,
+        (int) $ticket_id,
+        $details
+    ));
+}
+
 function render_page($view, $data = array(), $status = 200) {
     if ($status !== 200) {
         Flight::response()->status($status);

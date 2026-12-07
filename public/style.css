@@ -135,3 +135,30 @@ td {
   border-color: #991b1b;
   color: #991b1b;
 }
+
+form label,
+form input,
+form textarea,
+form select {
+  display: block;
+}
+
+form label {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+form input,
+form textarea,
+form select {
+  width: min(100%, 700px);
+  margin-top: 0.35rem;
+  padding: 0.55rem;
+  box-sizing: border-box;
+}
+
+.error {
+  display: block;
+  margin-top: 0.35rem;
+  color: #991b1b;
+}

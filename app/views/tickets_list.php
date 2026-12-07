@@ -1,6 +1,7 @@
 <div class="tickets-heading">
   <h1>Tickets</h1>
   <span><?= (int) $total ?> resultat<?= $total > 1 ? 's' : '' ?></span>
+  <a class="btn" href="/tickets/new">Nouveau ticket</a>
 </div>
 
 <form method="get" action="/tickets" class="ticket-filters">

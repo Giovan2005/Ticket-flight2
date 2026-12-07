@@ -117,5 +117,144 @@ function page_ticket_show($id) {
     ));
 }
 
+function page_ticket_new() {
+    require_login();
+    render_page('ticket_form', array(
+        'title' => 'Nouveau ticket',
+        'heading' => 'Nouveau ticket',
+        'action' => '/tickets',
+        'cancel' => '/tickets',
+        'ticket' => array(
+            'title' => '',
+            'description' => '',
+            'priority' => 'medium',
+            'status' => 'open'
+        ),
+        'errors' => array(),
+        'crumbs' => array(
+            array('Accueil', '/'),
+            array('Tickets', '/tickets'),
+            array('Nouveau', null)
+        )
+    ));
+}
+
+function action_ticket_create() {
+    require_login();
+    if (!verify_csrf() || !consume_form_once()) {
+        render_page('error', array(
+            'title' => 'Requete refusee',
+            'message' => 'Le formulaire est invalide ou a deja ete envoye. Actualisez la page.'
+        ), 403);
+        return;
+    }
+
+    $result = validate_ticket();
+    $data = $result['data'];
+    $errors = $result['errors'];
+    if (count($errors) > 0) {
+        render_page('ticket_form', array(
+            'title' => 'Nouveau ticket',
+            'heading' => 'Nouveau ticket',
+            'action' => '/tickets',
+            'cancel' => '/tickets',
+            'ticket' => $data,
+            'errors' => $errors
+        ), 422);
+        return;
+    }
+
+    $user = current_user();
+    $statement = db()->prepare(
+        'INSERT INTO tickets(title, description, priority, status, user_id)
+         VALUES(?, ?, ?, ?, ?)'
+    );
+    $statement->execute(array(
+        $data['title'],
+        $data['description'],
+        $data['priority'],
+        $data['status'],
+        $user['id']
+    ));
+    $id = (int) db()->lastInsertId();
+
+    audit('create', $id, $data['title']);
+    flash('success', 'Ticket cree.');
+    redirect('/tickets/' . $id);
+}
+
+function page_ticket_edit($id) {
+    require_login();
+    $ticket = find_ticket($id);
+
+    render_page('ticket_form', array(
+        'title' => 'Modifier',
+        'heading' => 'Modifier le ticket #' . $ticket['id'],
+        'action' => '/tickets/' . $ticket['id'],
+        'cancel' => '/tickets/' . $ticket['id'],
+        'ticket' => $ticket,
+        'errors' => array(),
+        'crumbs' => array(
+            array('Accueil', '/'),
+            array('Tickets', '/tickets'),
+            array('Ticket #' . $ticket['id'], '/tickets/' . $ticket['id']),
+            array('Modifier', null)
+        )
+    ));
+}
+
+function action_ticket_update($id) {
+    require_login();
+    $ticket = find_ticket($id);
+
+    if (!verify_csrf() || !consume_form_once()) {
+        render_page('error', array(
+            'title' => 'Requete refusee',
+            'message' => 'Le formulaire est invalide ou a deja ete envoye. Actualisez la page.'
+        ), 403);
+        return;
+    }
+
+    $result = validate_ticket();
+    $data = $result['data'];
+    $errors = $result['errors'];
+    if (count($errors) > 0) {
+        render_page('ticket_form', array(
+            'title' => 'Modifier',
+            'heading' => 'Modifier le ticket #' . $ticket['id'],
+            'action' => '/tickets/' . $ticket['id'],
+            'cancel' => '/tickets/' . $ticket['id'],
+            'ticket' => $data,
+            'errors' => $errors
+        ), 422);
+        return;
+    }
+
+    $statement = db()->prepare(
+        'UPDATE tickets
+         SET title = ?, description = ?, priority = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?'
+    );
+    $statement->execute(array(
+        $data['title'],
+        $data['description'],
+        $data['priority'],
+        $data['status'],
+        $ticket['id']
+    ));
+
+    $details = 'modification';
+    if ($ticket['status'] !== $data['status']) {
+        $details = 'statut : ' . $ticket['status'] . ' -> ' . $data['status'];
+    }
+    audit('update', $ticket['id'], $details);
+    flash('success', 'Ticket enregistre.');
+    redirect('/tickets/' . $ticket['id']);
+}
+
 Flight::route('GET /tickets', 'page_tickets_list');
+Flight::route('GET /tickets/new', 'page_ticket_new');
+Flight::route('POST /tickets', 'action_ticket_create');
 Flight::route('GET /tickets/@id:[0-9]+', 'page_ticket_show');
+Flight::route('GET /tickets/@id:[0-9]+/edit', 'page_ticket_edit');
+Flight::route('POST /tickets/@id:[0-9]+', 'action_ticket_update');

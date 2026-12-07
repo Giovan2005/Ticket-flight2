@@ -14,8 +14,8 @@
         <button>Déconnexion</button>
       </form>
     <?php else: ?>
-      <a href="/dev-login/1">Connexion admin (test)</a>
-      <a href="/dev-login/2">Connexion Alice (test)</a>
+      <a href="/login">Connexion</a>
+      <a href="/register">Inscription</a>
     <?php endif; ?>
   </nav>
 </header>

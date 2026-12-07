@@ -6,11 +6,6 @@ require __DIR__ . '/../app/routes/dashboard.php';
 require __DIR__ . '/../app/routes/profile.php';
 require __DIR__ . '/../app/routes/trash.php';
 
-// Chargement de la connexion de développement, uniquement si le fichier existe localement
-if (file_exists(__DIR__ . '/../app/routes/dev_login.php')) {
-    require __DIR__ . '/../app/routes/dev_login.php';
-}
-
 // ----- Page d'accueil : on envoie vers le bon endroit -----
 function page_home() {
     $user = current_user();

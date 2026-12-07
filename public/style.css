@@ -162,3 +162,29 @@ form select {
   margin-top: 0.35rem;
   color: #991b1b;
 }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid #dbe3ef;
+  background: #fff;
+}
+
+.stat-card strong {
+  font-size: 2rem;
+  color: #172554;
+}
+
+.flash {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid #86efac;
+  background: #f0fdf4;
+}

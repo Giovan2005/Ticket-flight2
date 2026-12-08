@@ -3,9 +3,13 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Nouvelle application</title>
+	<title>Gestion commerciale</title>
 </head>
 <body>
-	<h1>hello</h1>
+	<main>
+		<h1>Gestion commerciale</h1>
+		<p>Connectez-vous pour accéder à votre espace de travail.</p>
+		<p><a href="/login">Se connecter</a> | <a href="/register">Créer un compte</a></p>
+	</main>
 </body>
 </html>

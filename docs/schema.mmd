@@ -1,0 +1,69 @@
+erDiagram
+	USERS ||--o{ ORDERS : creates
+	CUSTOMERS ||--o{ ORDERS : places
+	CATEGORIES ||--o{ PRODUCTS : groups
+	ORDERS ||--|{ ORDER_LINES : contains
+	PRODUCTS ||--o{ ORDER_LINES : snapshots
+	USERS ||--o{ PASSWORD_RESETS : requests
+	USERS o|--o{ AUDIT_LOGS : acts
+
+	USERS {
+		int id PK
+		string name
+		string email UK
+		string password_hash
+		string role
+		datetime created_at
+	}
+	CUSTOMERS {
+		int id PK
+		string name
+		string email
+		string phone
+		datetime deleted_at
+	}
+	CATEGORIES {
+		int id PK
+		string name UK
+		string description
+		datetime deleted_at
+	}
+	PRODUCTS {
+		int id PK
+		int category_id FK
+		string name
+		int price_cents
+		bool active
+		datetime deleted_at
+	}
+	ORDERS {
+		int id PK
+		int customer_id FK
+		int created_by FK
+		string status
+		datetime created_at
+	}
+	ORDER_LINES {
+		int id PK
+		int order_id FK
+		int product_id FK
+		string product_name_snapshot
+		int quantity
+		int unit_price_cents
+	}
+	PASSWORD_RESETS {
+		int id PK
+		int user_id FK
+		string token_hash UK
+		datetime expires_at
+		datetime used_at
+	}
+	AUDIT_LOGS {
+		int id PK
+		int actor_user_id FK
+		string action
+		string entity_type
+		int entity_id
+		string details
+		datetime created_at
+	}

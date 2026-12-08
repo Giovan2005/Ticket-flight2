@@ -50,3 +50,88 @@ function valid_csrf($token) {
     return isset($_SESSION['csrf']) && is_string($token)
         && hash_equals($_SESSION['csrf'], $token);
 }
+
+function valid_password($password) {
+    if (!is_string($password) || strlen($password) > 72) {
+        return false;
+    }
+
+    $length = preg_match_all('/./us', $password, $matches);
+    return $length !== false && $length >= 15;
+}
+
+function destroy_session() {
+    $_SESSION = array();
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', array(
+            'expires' => time() - 42000,
+            'path' => $params['path'],
+            'domain' => $params['domain'],
+            'secure' => $params['secure'],
+            'httponly' => $params['httponly'],
+            'samesite' => isset($params['samesite']) ? $params['samesite'] : 'Lax'
+        ));
+    }
+    session_destroy();
+}
+
+function current_user() {
+    if (!isset($_SESSION['uid'])) {
+        return null;
+    }
+
+    if (isset($_SESSION['last']) && time() - (int) $_SESSION['last'] > 1800) {
+        destroy_session();
+        return null;
+    }
+
+    $st = db()->prepare('SELECT id, name, email, role FROM users WHERE id = ?');
+    $st->execute(array($_SESSION['uid']));
+    $user = $st->fetch();
+
+    if ($user) {
+        $_SESSION['last'] = time();
+    }
+
+    return $user ? $user : null;
+}
+
+function require_login() {
+    $user = current_user();
+    if ($user === null) {
+        flash('error', 'Connectez-vous pour continuer.');
+        redirect('/login');
+    }
+    return $user;
+}
+
+function require_role($roles) {
+    $user = require_login();
+    if (!is_array($roles) || !in_array($user['role'], $roles, true)) {
+        Flight::halt(403, 'Accès interdit.');
+    }
+    return $user;
+}
+
+function require_owner_or_role($ownerId, $roles = array('manager', 'admin')) {
+    $user = require_login();
+    if ((int) $user['id'] !== (int) $ownerId
+        && !in_array($user['role'], $roles, true)) {
+        Flight::halt(404, 'Ressource introuvable.');
+    }
+    return $user;
+}
+
+function audit_log($action, $entityType = null, $entityId = null, $details = null) {
+    $actorId = isset($_SESSION['uid']) ? (int) $_SESSION['uid'] : null;
+    if (is_array($details) || is_object($details)) {
+        $details = json_encode($details, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    $st = db()->prepare(
+        'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, details) '
+        . 'VALUES (?, ?, ?, ?, ?)'
+    );
+    $st->execute(array($actorId, $action, $entityType, $entityId, $details));
+}

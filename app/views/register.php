@@ -25,10 +25,10 @@
             <input type="email" name="email" value="<?= e($old['email']) ?>" required>
         </label>
         <label>Mot de passe
-            <input type="password" name="password" required>
+            <input type="password" name="password" minlength="15" maxlength="72" required>
         </label>
         <label>Confirmer le mot de passe
-            <input type="password" name="password_confirm" required>
+            <input type="password" name="password_confirm" minlength="15" maxlength="72" required>
         </label>
         <button type="submit">Creer mon compte</button>
     </form>

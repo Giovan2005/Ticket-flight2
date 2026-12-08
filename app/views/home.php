@@ -1,26 +1,31 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Espace utilisateur</title>
-</head>
-<body>
-    <h1>Bienvenue, <?= e($user['name']) ?></h1>
-    <p>Role : <?= e($user['role']) ?></p>
-    <p><a href="/profile">Mon profil</a></p>
+<h1>Bienvenue, <?= e($user['name']) ?></h1>
+<p>Rôle : <strong><?= e($user['role']) ?></strong></p>
+<div class="dashboard-grid">
+    <article class="stat-card">
+        <span>Compte</span>
+        <strong>Profil</strong>
+        <a href="/profile">Gérer mon profil</a>
+    </article>
     <?php if (in_array($user['role'], array('manager', 'admin'), true)): ?>
-        <p><a href="/trash">Corbeille</a></p>
+        <article class="stat-card">
+            <span>Administration</span>
+            <strong>Corbeille</strong>
+            <a href="/trash">Voir les éléments archivés</a>
+        </article>
     <?php endif; ?>
     <?php if ($user['role'] === 'admin'): ?>
-        <p><a href="/admin/users">Comptes</a> | <a href="/admin/audit">Journal d'audit</a></p>
+        <article class="stat-card">
+            <span>Administration</span>
+            <strong>Comptes</strong>
+            <a href="/admin/users">Gérer les utilisateurs</a>
+        </article>
+        <article class="stat-card">
+            <span>Sécurité</span>
+            <strong>Audit</strong>
+            <a href="/admin/audit">Consulter le journal</a>
+        </article>
     <?php endif; ?>
-    <?php foreach ($flashes as $flash): ?>
-        <p role="status"><?= e($flash['message']) ?></p>
-    <?php endforeach; ?>
-    <form method="post" action="/logout">
-        <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-        <button type="submit">Se deconnecter</button>
-    </form>
-</body>
-</html>
+</div>
+<?php foreach ($flashes as $flash): ?>
+    <p role="status"><?= e($flash['message']) ?></p>
+<?php endforeach; ?>

@@ -7,7 +7,9 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<?php require __DIR__ . '/_nav.php'; ?>
+<?php if (empty($hide_nav)): ?>
+  <?php require __DIR__ . '/_nav.php'; ?>
+<?php endif; ?>
 <main>
   <?php require __DIR__ . '/_crumbs.php'; ?>
   <?php require __DIR__ . '/_flash.php'; ?>

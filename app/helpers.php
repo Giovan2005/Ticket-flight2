@@ -318,6 +318,7 @@ function render_page($view, $data = array(), $status = 200) {
         Flight::response()->status($status);
     }
     $data['user'] = current_user();
+    $data['hide_nav'] = in_array($view, array('login', 'register', 'forgot', 'reset'), true);
     $data['title'] = isset($data['title']) ? $data['title'] : '';
     $data['crumbs'] = isset($data['crumbs']) ? $data['crumbs'] : array();
     $data['content'] = Flight::view()->fetch($view, $data);

@@ -4,7 +4,7 @@ function page_admin_users() {
     $users = db()->query(
         'SELECT id, name, email, role, created_at FROM users ORDER BY id'
     )->fetchAll();
-    Flight::render('admin_users', array(
+    render_page('admin_users', array(
         'currentUser' => $currentUser,
         'users' => $users,
         'flashes' => take_flash()
@@ -64,7 +64,7 @@ function page_admin_audit() {
         . 'FROM audit_logs LEFT JOIN users ON users.id = audit_logs.actor_user_id '
         . 'ORDER BY audit_logs.id DESC LIMIT 100'
     )->fetchAll();
-    Flight::render('admin_audit', array('logs' => $logs));
+    render_page('admin_audit', array('logs' => $logs));
 }
 
 Flight::route('GET /admin/users', 'page_admin_users');

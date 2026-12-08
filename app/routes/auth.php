@@ -1,6 +1,6 @@
 <?php
 function page_register() {
-    Flight::render('register', array(
+    render_page('register', array(
         'errors' => array(),
         'old' => array('name' => '', 'email' => '')
     ));
@@ -42,7 +42,7 @@ function action_register() {
     }
 
     if (count($errors) > 0) {
-        Flight::render('register', array('errors' => $errors, 'old' => $old));
+        render_page('register', array('errors' => $errors, 'old' => $old));
         return;
     }
 
@@ -59,7 +59,7 @@ function action_register() {
 
 
 function page_login() {
-    Flight::render('login', array(
+    render_page('login', array(
         'errors' => array(),
         'old' => array('email' => ''),
         'flashes' => take_flash()
@@ -86,7 +86,7 @@ function action_login() {
     if (!$user || !$passwordValid) {
         Flight::response()->status(401);
         audit_log('login_failed');
-        Flight::render('login', array(
+        render_page('login', array(
             'errors' => array('form' => 'Adresse e-mail ou mot de passe incorrect.'),
             'old' => array('email' => $email),
             'flashes' => array()

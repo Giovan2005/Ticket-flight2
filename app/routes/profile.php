@@ -1,7 +1,7 @@
 <?php
 function page_profile() {
 	$user = require_login();
-	Flight::render('profile', array(
+	render_page('profile', array(
 		'user' => $user,
 		'errors' => array(),
 		'flashes' => take_flash()
@@ -16,7 +16,7 @@ function action_profile_update() {
 
 	$name = post('name');
 	if ($name === '' || strlen($name) > 120) {
-		Flight::render('profile', array(
+		render_page('profile', array(
 			'user' => $user,
 			'errors' => array('name' => 'Le nom est obligatoire et ne peut pas dépasser 120 octets.'),
 			'flashes' => array()
@@ -56,7 +56,7 @@ function action_profile_password() {
 	}
 
 	if (count($errors) > 0) {
-		Flight::render('profile', array(
+		render_page('profile', array(
 			'user' => $user,
 			'errors' => $errors,
 			'flashes' => array()

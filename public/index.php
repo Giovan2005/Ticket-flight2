@@ -1,4 +1,6 @@
 <?php
+// Point d?entree unique de l?application.
+require __DIR__ . '/../app/config/bootstrap.php';
 require __DIR__ . '/../app/bootstrap.php';
 require __DIR__ . '/../app/routes/auth.php';
 require __DIR__ . '/../app/routes/tickets.php';

@@ -11,3 +11,8 @@ use flight\net\Router;
 $router->get('/', function() use ($app) {
 	$app->render('welcome');
 });
+require __DIR__ . '/../routes/auth.php';
+require __DIR__ . '/../routes/profile.php';
+require __DIR__ . '/../routes/admin.php';
+require __DIR__ . '/../routes/password_reset.php';
+require __DIR__ . '/../routes/trash.php';

@@ -1,110 +1,50 @@
-# Flight PHP Skeleton App
+# Gestion commerciale
 
-Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
+Application web FlightPHP avec SQLite. Le périmètre retenu est le niveau 3 cumulatif. La matrice de rôles de [docs/roles.md](docs/roles.md) est une proposition de Misaina à faire relire par le partenaire.
 
-This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.
+## Prérequis
 
-This skeleton application was built for Composer. You also could download a zip of this repo, downloading a zip of the [flightphp/core](https://github.com/flightphp/core) repo, and manually autoload the files by running `require('flight/autoload.php')` in your `app/config/# FlightPHP Skeleton Project Instructions
+- PHP compatible avec `composer.json`, avec PDO SQLite activé.
+- Composer 2 pour installer les dépendances.
 
-This document provides guidelines and best practices for structuring and developing a project using the FlightPHP framework.
+## Installation et lancement
 
-## Installation
+Depuis la racine du dépôt :
 
-Run this command from the directory in which you want to install your new Flight PHP application. (this will require PHP 7.4 or newer)
-
-```bash
-composer create-project flightphp/skeleton cool-project-name
+```powershell
+if (!(Test-Path app/config/config.php)) { Copy-Item app/config/config_sample.php app/config/config.php }
+composer install
+php bin/init_db.php
+php -S 127.0.0.1:8000 -t public public/index.php
 ```
 
-Replace `cool-project-name` with the desired directory name for your new application.
+Ouvrir `http://127.0.0.1:8000`. L'initialiseur crée les tables manquantes et insère des données fictives idempotentes ; il ne supprime pas la base existante.
 
-After you create the project, make sure you go to the `app/config/config.php` and `app/config/services.php` and uncomment the lines related to the database you want to use before you get started.
+## Premier administrateur
 
-> _Tip: This skeleton includes configuration files for AI coding assistants (Copilot, Cursor, Windsurf) to help you get the most out of AI-driven development tools from the start._
+Créer d'abord un compte sur `/register`, puis promouvoir son adresse depuis la machine locale :
 
-### Robust Setup of the Application
-
-This skeleton will come with 2 versions of a starter application. The robust version is a fully structured application meant for projects that you anticipate will be a bigger size. This is setup with object oriented programming in mind so that it is easier to unit test and scale your project with multiple developers (or make it easier on yourself).
-
-The robust version adds an `app/` directory where everything has a basic structure. This is how this skeleton is configured by default.meant
-
-### Simple Setup of the Application
-
-This is basically a single file application. The only exception to this is the config file which is still in the `app/config/` directory. This is a good starting point for smaller projects or projects that you don't anticipate will grow much.
-
-To use the simple version, you'll need to move the `index-simple.php` file to the `public/` directory and rename it to `index.php`. You can delete any other controllers, views, or config files (except the `config.php` file of course).
-
-With the simple setup, there is two very import security steps to be aware of. 
-- **DO NOT SAVE SENSITIVE CREDENTIALS TO THE `index.php` FILE**. 
-- **DO NOT COMMIT ANY TYPE OF SENSITIVE CREDENTIALS TO YOUR REPOSITORY**.
-
-This is what the config file is for. If you need to save sensitive credentials, save them to the config file and then reference them in the `index.php` file.
-
-## Running the Application
-
-### No Dependency Setup
-
-To run the application in development, you can run these commands 
-
-```bash
-cd cool-project-name
-composer start
+```powershell
+php bin/promote_admin.php compte@example.invalid
 ```
 
-After that, open `http://localhost:8000` in your browser.
+La commande ne prend aucun mot de passe et ne crée aucun compte par défaut.
 
-__Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
+## Réinitialisation par e-mail
 
-### Docker Setup
+Configurer `APP_BASE_URL` et `APP_MAIL_FROM`, puis configurer le transport `mail()` de PHP :
 
-You can [install Docker](https://docs.docker.com/engine/install/) and use `docker-compose` to run the app with `docker`, so you can run these commands:
-```bash
-cd cool-project-name
-docker-compose up -d
-# or if a newer version of docker
-docker compose up -d
-```
-After that, open `http://localhost:8000` in your browser.
-
-### Vagrant Setup
-You can [install Vagrant](https://vagrantup.com/download) and a provider like [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and use simple run the following command to bring up an environment with PHP/MariaDB already setup based on [n0nag0n/firefly](https://github.com/n0nag0n/firefly)
-
-```bash
-cd cool-project-name
-vagrant up
+```powershell
+$env:APP_BASE_URL = 'http://127.0.0.1:8000'
+$env:APP_MAIL_FROM = 'no-reply@example.invalid'
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Sans ces paramètres ou sans transport mail fonctionnel, la réponse reste neutre mais le lien n'est pas livré. L'envoi réel n'a pas été vérifié dans cet environnement.
 
-## Project Structure
+## Rôles et périmètre
 
-This skeleton is organized for clarity and maintainability, and is also structured to be easily navigable by AI coding assistants. The following layout is recommended:
+La matrice proposée est dans [docs/roles.md](docs/roles.md). Les routes de comptes, profil, reset, journal et corbeille sont présentes. Les routes CRUD des clients, produits et commandes restent à intégrer par B ; le parcours complet de démonstration dépend de cette intégration.
 
-```
-project-root/
-│
-├── app/                # Application-specific code
-│   ├── controllers/    # Route controllers (e.g., HomeController.php)
-│   ├── middlewares/    # Custom middleware classes/functions
-│   ├── models/         # Data models (if needed)
-│   ├── utils/          # Utility/helper functions
-│   ├── views/          # View templates (if using)
-│   └── commands/       # Custom CLI commands for Runway
-│
-├── public/             # Web root (index.php, assets, etc.)
-│
-├── config/             # Configuration files (database, app settings, routes)
-│
-├── vendor/             # Composer dependencies
-│
-├── tests/              # Unit and integration tests
-│
-├── composer.json       # Composer config
-│
-└── README.md           # Project overview
-```
+## Validation
 
-> _Predefined instructions for AI tools are included in this skeleton, making it easier for AI assistants to understand and help you with this structure._
-
-## Do it!
-That's it! Go build something flipping sweet!
+Les résultats sont consignés dans [todo_misaina.md](todo_misaina.md). `composer.json` ne définit pas de suite automatisée ; la validation repose sur le lint PHP, les contrôles du schéma et des essais HTTP manuels.

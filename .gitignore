@@ -1,3 +1,6 @@
+/data/app.sqlite
+/app/config/config.php
+/data/sessions/
 vendor/
 data/app.sqlite
 data/mails.log

@@ -97,7 +97,7 @@ function action_login() {
     session_regenerate_id(true);
     $_SESSION['uid'] = $user['id'];
     $_SESSION['last'] = time();
-    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     audit_log('login_succeeded', 'user', (int) $user['id']);
     flash('success', 'Connexion reussie.');
     redirect('/dashboard');
@@ -116,27 +116,9 @@ function action_logout() {
     redirect('/login');
 }
 
-function page_dashboard() {
-    require_login();
-    Flight::render('home', array('user' => current_user(), 'flashes' => take_flash()));
-}
-
 Flight::route('GET /login', 'page_login');
 Flight::route('POST /login', 'action_login');
 Flight::route('POST /logout', 'action_logout');
-Flight::route('GET /dashboard', 'page_dashboard');
 
 Flight::route('GET /register', 'page_register');
 Flight::route('POST /register', 'action_register');
-
-function page_logout() {
-    unset($_SESSION['user'], $_SESSION['uid'], $_SESSION['last']);
-    flash('success', 'Vous êtes déconnecté.');
-    redirect('/login');
-}
-
-function action_logout() {
-    page_logout();
-}
-
-Flight::route('POST /logout', 'action_logout');

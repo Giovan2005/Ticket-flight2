@@ -1,0 +1,190 @@
+/* ==== ZONE B : listes, détail, tableau de bord, navigation ==== */
+:root {
+  font-family: Arial, sans-serif;
+  color: #1f2937;
+  background: #f8fafc;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: #172554;
+}
+
+header a,
+header nav {
+  color: #fff;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.inline {
+  display: inline;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.crumbs {
+  margin-bottom: 1.5rem;
+}
+
+.tickets-heading,
+.ticket-filters,
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tickets-heading {
+  justify-content: space-between;
+}
+
+.ticket-filters {
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.ticket-filters label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ticket-filters input,
+.ticket-filters select,
+.ticket-filters button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+th,
+td {
+  border-bottom: 1px solid #dbe3ef;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.pager {
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.empty {
+  padding: 2rem;
+  border: 1px solid #dbe3ef;
+  background: #fff;
+  text-align: center;
+}
+
+.ticket-detail dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  max-width: 700px;
+}
+
+.ticket-detail dt {
+  font-weight: 700;
+}
+
+.ticket-detail dd {
+  margin: 0;
+}
+
+.ticket-detail .btn {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #172554;
+  text-decoration: none;
+}
+
+.ticket-detail .danger {
+  border-color: #991b1b;
+  color: #991b1b;
+}
+
+form label,
+form input,
+form textarea,
+form select {
+  display: block;
+}
+
+form label {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+form input,
+form textarea,
+form select {
+  width: min(100%, 700px);
+  margin-top: 0.35rem;
+  padding: 0.55rem;
+  box-sizing: border-box;
+}
+
+.error {
+  display: block;
+  margin-top: 0.35rem;
+  color: #991b1b;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid #dbe3ef;
+  background: #fff;
+}
+
+.stat-card strong {
+  font-size: 2rem;
+  color: #172554;
+}
+
+.flash {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid #86efac;
+  background: #f0fdf4;
+}

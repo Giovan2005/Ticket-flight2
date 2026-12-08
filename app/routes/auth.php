@@ -1,6 +1,6 @@
 <?php
 function page_register() {
-    Flight::render('register', array(
+    render_page('register', array(
         'errors' => array(),
         'old' => array('name' => '', 'email' => '')
     ));
@@ -42,7 +42,7 @@ function action_register() {
     }
 
     if (count($errors) > 0) {
-        Flight::render('register', array('errors' => $errors, 'old' => $old));
+        render_page('register', array('errors' => $errors, 'old' => $old));
         return;
     }
 
@@ -59,7 +59,7 @@ function action_register() {
 
 
 function page_login() {
-    Flight::render('login', array(
+    render_page('login', array(
         'errors' => array(),
         'old' => array('email' => ''),
         'flashes' => take_flash()
@@ -86,7 +86,7 @@ function action_login() {
     if (!$user || !$passwordValid) {
         Flight::response()->status(401);
         audit_log('login_failed');
-        Flight::render('login', array(
+        render_page('login', array(
             'errors' => array('form' => 'Adresse e-mail ou mot de passe incorrect.'),
             'old' => array('email' => $email),
             'flashes' => array()
@@ -97,7 +97,7 @@ function action_login() {
     session_regenerate_id(true);
     $_SESSION['uid'] = $user['id'];
     $_SESSION['last'] = time();
-    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     audit_log('login_succeeded', 'user', (int) $user['id']);
     flash('success', 'Connexion reussie.');
     redirect('/dashboard');
@@ -116,27 +116,9 @@ function action_logout() {
     redirect('/login');
 }
 
-function page_dashboard() {
-    require_login();
-    Flight::render('home', array('user' => current_user(), 'flashes' => take_flash()));
-}
-
 Flight::route('GET /login', 'page_login');
 Flight::route('POST /login', 'action_login');
 Flight::route('POST /logout', 'action_logout');
-Flight::route('GET /dashboard', 'page_dashboard');
 
 Flight::route('GET /register', 'page_register');
 Flight::route('POST /register', 'action_register');
-
-function page_logout() {
-    unset($_SESSION['user'], $_SESSION['uid'], $_SESSION['last']);
-    flash('success', 'Vous êtes déconnecté.');
-    redirect('/login');
-}
-
-function action_logout() {
-    page_logout();
-}
-
-Flight::route('POST /logout', 'action_logout');

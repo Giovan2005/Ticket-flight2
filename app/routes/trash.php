@@ -28,7 +28,7 @@ function page_trash() {
 		. 'WHERE products.deleted_at IS NOT NULL ORDER BY products.deleted_at DESC'
 	)->fetchAll();
 
-	Flight::render('trash', array(
+	render_page('trash', array(
 		'user' => $user,
 		'customers' => $customers,
 		'categories' => $categories,

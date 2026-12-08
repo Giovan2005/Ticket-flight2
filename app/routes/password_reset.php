@@ -38,7 +38,7 @@ function send_password_reset_email($email, $token) {
 }
 
 function page_forgot_password() {
-    Flight::render('forgot', array('flashes' => take_flash()));
+    render_page('forgot', array('flashes' => take_flash()));
 }
 
 function action_forgot_password() {
@@ -75,7 +75,7 @@ function page_password_reset() {
     $token = isset($_GET['token']) && is_string($_GET['token']) ? $_GET['token'] : '';
     if (!find_password_reset($token)) {
         Flight::response()->status(400);
-        Flight::render('reset', array(
+        render_page('reset', array(
             'token' => '',
             'errors' => array('form' => 'Ce lien est invalide ou a expiré.'),
             'flashes' => array()
@@ -83,7 +83,7 @@ function page_password_reset() {
         return;
     }
 
-    Flight::render('reset', array('token' => $token, 'errors' => array(), 'flashes' => array()));
+    render_page('reset', array('token' => $token, 'errors' => array(), 'flashes' => array()));
 }
 
 function action_password_reset() {
@@ -95,7 +95,7 @@ function action_password_reset() {
     $reset = find_password_reset($token);
     if (!$reset) {
         Flight::response()->status(400);
-        Flight::render('reset', array(
+        render_page('reset', array(
             'token' => '',
             'errors' => array('form' => 'Ce lien est invalide ou a expiré.'),
             'flashes' => array()
@@ -113,7 +113,7 @@ function action_password_reset() {
         $errors['password_confirm'] = 'Les mots de passe ne correspondent pas.';
     }
     if (count($errors) > 0) {
-        Flight::render('reset', array('token' => $token, 'errors' => $errors, 'flashes' => array()));
+        render_page('reset', array('token' => $token, 'errors' => $errors, 'flashes' => array()));
         return;
     }
 
@@ -127,7 +127,7 @@ function action_password_reset() {
     if ($st->rowCount() !== 1) {
         $pdo->rollBack();
         Flight::response()->status(400);
-        Flight::render('reset', array(
+        render_page('reset', array(
             'token' => '',
             'errors' => array('form' => 'Ce lien est invalide ou a expiré.'),
             'flashes' => array()

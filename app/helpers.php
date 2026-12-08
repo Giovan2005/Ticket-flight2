@@ -52,15 +52,15 @@ function take_flash() {
 }
 
 function csrf_token() {
-    if (!isset($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
-    return $_SESSION['csrf'];
+    return $_SESSION['csrf_token'];
 }
 
 function valid_csrf($token) {
-    return isset($_SESSION['csrf']) && is_string($token)
-        && hash_equals($_SESSION['csrf'], $token);
+    return isset($_SESSION['csrf_token']) && is_string($token)
+        && hash_equals($_SESSION['csrf_token'], $token);
 }
 
 function valid_password($password) {
@@ -137,6 +137,7 @@ function require_owner_or_role($ownerId, $roles = array('manager', 'admin')) {
 
 function audit_log($action, $entityType = null, $entityId = null, $details = null) {
     $actorId = isset($_SESSION['uid']) ? (int) $_SESSION['uid'] : null;
+
     if (is_array($details) || is_object($details)) {
         $details = json_encode($details, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
@@ -145,26 +146,8 @@ function audit_log($action, $entityType = null, $entityId = null, $details = nul
         'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, details) '
         . 'VALUES (?, ?, ?, ?, ?)'
     );
+
     $st->execute(array($actorId, $action, $entityType, $entityId, $details));
-function redirect($url) {
-    Flight::redirect($url);
-    exit;
-}
-
-function current_user() {
-    if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
-        return $_SESSION['user'];
-    }
-    if (!isset($_SESSION['uid'])) {
-        return null;
-    }
-
-    $users = array(
-        1 => array('id' => 1, 'name' => 'Admin', 'role' => 'admin'),
-        2 => array('id' => 2, 'name' => 'Alice', 'role' => 'user')
-    );
-    $uid = (int) $_SESSION['uid'];
-    return isset($users[$uid]) ? $users[$uid] : null;
 }
 
 function is_admin() {
@@ -201,12 +184,6 @@ function find_ticket($id, $deleted = false) {
     return $ticket;
 }
 
-function require_login() {
-    if (current_user() === null) {
-        redirect('/login');
-    }
-}
-
 function require_admin() {
     $user = current_user();
     if ($user === null) {
@@ -217,10 +194,6 @@ function require_admin() {
         echo '403 Forbidden';
         exit;
     }
-}
-
-function db() {
-    return Flight::db();
 }
 
 function ticket_scope($alias) {
@@ -262,20 +235,6 @@ function sort_link($column, $label, $sort, $dir) {
     return '<a href="' . e($url) . '">' . e($label . $arrow) . '</a>';
 }
 
-function flash($type, $message) {
-    if (!isset($_SESSION['flash'])) {
-        $_SESSION['flash'] = array();
-    }
-    $_SESSION['flash'][] = array('type' => $type, 'message' => $message);
-}
-
-function csrf_token() {
-    if (!isset($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf_token'];
-}
-
 function csrf_field() {
     return '<input type="hidden" name="csrf_token" value="' . e(csrf_token()) . '">';
 }
@@ -300,13 +259,6 @@ function consume_form_once() {
     }
     unset($_SESSION['ticket_form_once']);
     return true;
-}
-
-function post($name) {
-    if (isset($_POST[$name]) && is_string($_POST[$name])) {
-        return trim($_POST[$name]);
-    }
-    return '';
 }
 
 function validate_ticket() {
@@ -366,6 +318,7 @@ function render_page($view, $data = array(), $status = 200) {
         Flight::response()->status($status);
     }
     $data['user'] = current_user();
+    $data['hide_nav'] = in_array($view, array('login', 'register', 'forgot', 'reset'), true);
     $data['title'] = isset($data['title']) ? $data['title'] : '';
     $data['crumbs'] = isset($data['crumbs']) ? $data['crumbs'] : array();
     $data['content'] = Flight::view()->fetch($view, $data);

@@ -1,28 +1,46 @@
 <?php
+// Point d?entree unique de l?application.
+require __DIR__ . '/../app/config/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
+require __DIR__ . '/../app/routes/auth.php';
+require __DIR__ . '/../app/routes/tickets.php';
+require __DIR__ . '/../app/routes/dashboard.php';
+require __DIR__ . '/../app/routes/profile.php';
+require __DIR__ . '/../app/routes/trash.php';
 
-/*
- * FlightPHP Framework
- * @copyright   Copyright (c) 2024, Mike Cao <mike@mikecao.com>, n0nag0n <n0nag0n@sky-9.com>
- * @license     MIT, http://flightphp.com/license
-                                                                  .____   __ _
-     __o__   _______ _ _  _                                     /     /
-     \    ~\                                                  /      /
-       \     '\                                         ..../      .'
-        . ' ' . ~\                                      ' /       /
-       .  _    .  ~ \  .+~\~ ~ ' ' " " ' ' ~ - - - - - -''_      /
-      .  <#  .  - - -/' . ' \  __                          '~ - \
-       .. -           ~-.._ / |__|  ( )  ( )  ( )  0  o    _ _    ~ .
-     .-'                                               .- ~    '-.    -.
-    <                      . ~ ' ' .             . - ~             ~ -.__~_. _ _
-      ~- .       N121PP  .          . . . . ,- ~
-            ' ~ - - - - =.   <#>    .         \.._
-                        .     ~      ____ _ .. ..  .- .
-                         .         '        ~ -.        ~ -.
-                           ' . . '               ~ - .       ~-.
-                                                       ~ - .      ~ .
-                                                              ~ -...0..~. ____
-   Cessna 402  (Wings)
-   by Dick Williams, rjw1@tyrell.net
-*/
-$ds = DIRECTORY_SEPARATOR;
-require(__DIR__. $ds . '..' . $ds . 'app' . $ds . 'config' . $ds . 'bootstrap.php');
+// ----- Page d'accueil : on envoie vers le bon endroit -----
+function page_home() {
+    $user = current_user();
+    if ($user) {
+        redirect($user['role'] == 'admin' ? '/dashboard' : '/tickets');
+    }
+    render_page('welcome', array(
+        'title' => 'Accueil',
+        'crumbs' => array(
+            array('Accueil', null)
+        )
+    ));
+}
+
+// ----- Page 404 propre -----
+function page_404() {
+    render_page('error', array(
+        'title'   => 'Page introuvable',
+        'message' => "Cette adresse n'existe pas ou plus."
+    ), 404);
+}
+
+// ----- Erreur technique : détail dans le journal, pas à l'écran -----
+function page_500($e) {
+    error_log($e->getMessage());
+    render_page('error', array(
+        'title'   => 'Oups, un problème est survenu',
+        'message' => "Une erreur inattendue s'est produite. Réessayez dans un instant."
+    ), 500);
+}
+
+Flight::route('GET /', 'page_home');
+Flight::map('notFound', 'page_404');
+Flight::map('error', 'page_500');
+
+Flight::start();

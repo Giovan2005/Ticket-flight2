@@ -1,6 +1,15 @@
 # Note de recherche
 
-Ces synthèses couvrent les choix techniques génériques. Les décisions métier restent à valider avec le binôme.
+Cette note présente les repères techniques et les décisions métier retenues pour Ticketo. Le binôme doit encore vérifier les réponses avec les sources, compléter les éléments du cahier des charges qui ne sont pas traités ici et présenter ses propres justifications.
+
+## Décisions métier retenues
+
+- Le contexte est une billetterie taxi-brousse ; un utilisateur connecté réserve pour un à huit voyageurs.
+- Une réservation regroupe les billets des voyageurs. La capacité est suivie par nombre de billets actifs, sans place numérotée.
+- Les réservations commencent en attente et non payées. Un gestionnaire ou administrateur confirme manuellement le paiement ; aucun service de paiement en ligne n'est intégré.
+- L'annulation conserve les enregistrements et libère la capacité. Aucun remboursement n'est automatisé.
+- Le prix est enregistré comme montant entier en ariary (`Ar`) sur chaque billet et le total est recalculé côté serveur.
+- Les permissions sont détaillées dans [roles.md](roles.md) ; l'accès aux réservations et billets des utilisateurs est limité côté serveur.
 
 ## Authentification
 
@@ -14,13 +23,13 @@ Sources : [PHP: password_hash](https://www.php.net/manual/en/function.password-h
 
 L’authentification établit l’identité, mais ne donne pas automatiquement accès à toutes les actions. OWASP recommande d’appliquer les permissions côté serveur à chaque requête, avec refus par défaut et privilèges minimaux. Un identifiant de ressource fourni par le navigateur ne prouve pas que l’utilisateur peut accéder à cette ressource.
 
-Les permissions concrètes des quatre rôles et les règles de propriété restent à décider ensemble ; aucune matrice métier ne peut être déduite des fichiers actuels.
+Dans Ticketo, les permissions choisies et les règles de propriété sont appliquées côté serveur et documentées dans [roles.md](roles.md). Les contrôles doivent rester en place même si l'interface masque les liens interdits.
 
 Source : [OWASP: Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
 
 ## Modèle de données
 
-Les clés étrangères permettent à la base de faire respecter les relations entre tables, mais SQLite exige que `PRAGMA foreign_keys = ON` soit activé pour chaque connexion. Les colonnes référencées doivent utiliser des types cohérents ; des index sur les clés étrangères enfant sont utiles pour les recherches et suppressions. Les relations et attributs métier doivent être validés avant de figer le schéma.
+Les clés étrangères permettent à la base de faire respecter les relations entre tables, mais SQLite exige que `PRAGMA foreign_keys = ON` soit activé pour chaque connexion. Les colonnes référencées doivent utiliser des types cohérents ; des index sur les clés étrangères enfant sont utiles pour les recherches et suppressions. Les relations et attributs métier retenus sont représentés dans [schema.mmd](schema.mmd) et implémentés dans `data/schema.sql`.
 
 Source : [SQLite: Foreign Key Support](https://www.sqlite.org/foreignkeys.html).
 
@@ -38,13 +47,13 @@ Sources : [OWASP: Input Validation Cheat Sheet](https://cheatsheetseries.owasp.o
 
 ## Suppression et données liées
 
-SQLite propose notamment `RESTRICT`, qui refuse une suppression parent encore référencée, et `CASCADE`, qui supprime aussi les lignes enfants. Le choix dépend de la conservation attendue des commandes et de l’historique ; aucune règle n’est fixée tant que le binôme n’a pas décidé si la suppression est logique ou définitive.
+SQLite propose notamment `RESTRICT`, qui refuse une suppression parent encore référencée, et `CASCADE`, qui supprime aussi les lignes enfants. Ticketo conserve les réservations et billets : les contacts et trajets peuvent être archivés, mais les enregistrements liés à des billets ne sont pas supprimés définitivement. Ce choix préserve l'historique de voyage.
 
 Source : [SQLite: Foreign Key Support](https://www.sqlite.org/foreignkeys.html).
 
 ## Tableau de bord
 
-Les indicateurs doivent être calculés à partir des mêmes données et filtres que les listes, avec des agrégats SQL explicites (`COUNT`, `SUM`, `GROUP BY`) et un comportement défini lorsque la période ne contient aucune ligne. Le tableau de bord est conditionnel au niveau choisi ; aucun indicateur métier ne peut être retenu avant le choix du contexte.
+Les indicateurs doivent être calculés à partir des réservations et billets, avec des agrégats SQL explicites (`COUNT`, `SUM`, `GROUP BY`) et un comportement défini lorsque la période ne contient aucune ligne. Le tableau de bord retenu suit les départs du jour, les réservations, les paiements confirmés manuellement et le nombre de billets confirmés par jour sur sept jours.
 
 Source technique : [SQLite: SELECT](https://www.sqlite.org/lang_select.html). Les indicateurs métier restent à valider avec le binôme.
 

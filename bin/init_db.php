@@ -1,23 +1,41 @@
 <?php
-// Usage : php bin/init_db.php
-$root = dirname(__DIR__);
-$dataDir = $root . '/data';
 
-if (!is_dir($dataDir)) {
-    mkdir($dataDir, 0775, true);
+$root = dirname(__DIR__);
+$configuredPath = getenv('TICKETO_DB_PATH');
+$databasePath = $configuredPath !== false && $configuredPath !== ''
+    ? $configuredPath
+    : $root . '/data/app.sqlite';
+
+if ($databasePath[0] !== DIRECTORY_SEPARATOR) {
+    $databasePath = $root . '/' . $databasePath;
 }
 
-$pdo = new PDO('sqlite:' . $dataDir . '/app.sqlite');
+$databaseDirectory = dirname($databasePath);
+if (!is_dir($databaseDirectory) && !mkdir($databaseDirectory, 0775, true) && !is_dir($databaseDirectory)) {
+    throw new RuntimeException('Unable to create the database directory.');
+}
+
+$pdo = new PDO('sqlite:' . $databasePath);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 $pdo->exec('PRAGMA foreign_keys = ON');
-$schema = file_get_contents($dataDir . '/schema.sql');
+
+$schemaPath = $root . '/data/schema.sql';
+$schema = file_get_contents($schemaPath);
 if ($schema === false) {
     throw new RuntimeException('Unable to read data/schema.sql.');
 }
 $pdo->exec($schema);
 
-$seedPath = $dataDir . '/seed.sql';
+$usersSql = $pdo->query(
+    "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'"
+)->fetchColumn();
+if (is_string($usersSql) && strpos($usersSql, "'manager'") === false) {
+    migrateUserRoles($pdo);
+}
+ensureReservationConfirmationColumn($pdo);
+
+$seedPath = $root . '/data/seed.sql';
 if (is_file($seedPath)) {
     $seed = file_get_contents($seedPath);
     if ($seed === false) {
@@ -26,43 +44,85 @@ if (is_file($seedPath)) {
     $pdo->exec($seed);
 }
 
-echo "SQLite database initialized.\n";
-
-$dir = __DIR__ . '/../data';
-$pdo = new PDO('sqlite:' . $dir . '/app.sqlite');
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$pdo->exec(file_get_contents($dir . '/schema.sql'));
-
-$count = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
-if ($count === 0) {
-    $insert_user = $pdo->prepare(
-        "INSERT INTO users(name, email, password_hash, role, email_verified_at)
-         VALUES(?, ?, ?, ?, CURRENT_TIMESTAMP)"
-    );
-    $insert_user->execute(array('Admin', 'admin@demo.test', password_hash('Admin123!', PASSWORD_DEFAULT), 'admin'));
-    $insert_user->execute(array('Alice', 'alice@demo.test', password_hash('Alice123!', PASSWORD_DEFAULT), 'user'));
-
-    $statuses = array('open', 'in_progress', 'closed');
-    $priorities = array('low', 'medium', 'high');
-    $insert_ticket = $pdo->prepare(
-        "INSERT INTO tickets(title, description, status, priority, user_id, created_at)
-         VALUES(?, ?, ?, ?, ?, datetime('now', ?))"
-    );
-
-    for ($i = 1; $i <= 40; $i++) {
-        $owner = $i % 3 === 0 ? 1 : 2;
-        $status = $statuses[array_rand($statuses)];
-        $priority = $priorities[array_rand($priorities)];
-        $age = '-' . random_int(0, 60) . ' days';
-        $insert_ticket->execute(array(
-            "Ticket de demo n°$i",
-            "Description du ticket $i.",
-            $status,
-            $priority,
-            $owner,
-            $age
-        ));
-    }
+$violations = $pdo->query('PRAGMA foreign_key_check')->fetchAll();
+if (count($violations) > 0) {
+    throw new RuntimeException('SQLite foreign-key check failed after initialization.');
 }
 
-echo "Base prete : data/app.sqlite\n";
+echo "SQLite database initialized: {$databasePath}\n";
+
+function migrateUserRoles(PDO $pdo)
+{
+    $columns = $pdo->query('PRAGMA table_info(users)')->fetchAll();
+    $available = array();
+    foreach ($columns as $column) {
+        $available[$column['name']] = true;
+    }
+
+    $fields = array(
+        'id' => 'NULL',
+        'name' => "''",
+        'email' => "''",
+        'password_hash' => "''",
+        'role' => "'user'",
+        'lang' => "'fr'",
+        'notify_email' => '1',
+        'email_verified_at' => 'NULL',
+        'verify_token' => 'NULL',
+        'pending_email' => 'NULL',
+        'created_at' => 'CURRENT_TIMESTAMP'
+    );
+    $select = array();
+    foreach ($fields as $field => $default) {
+        $select[] = isset($available[$field]) ? '"' . $field . '"' : $default;
+    }
+    $names = implode(', ', array_map(function ($field) {
+        return '"' . $field . '"';
+    }, array_keys($fields)));
+
+    $pdo->exec('PRAGMA foreign_keys = OFF');
+    try {
+        $pdo->beginTransaction();
+        $pdo->exec(
+            "CREATE TABLE users_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user'
+                    CHECK (role IN ('user', 'manager', 'admin')),
+                lang TEXT NOT NULL DEFAULT 'fr',
+                notify_email INTEGER NOT NULL DEFAULT 1 CHECK (notify_email IN (0, 1)),
+                email_verified_at TEXT,
+                verify_token TEXT,
+                pending_email TEXT,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )"
+        );
+        $pdo->exec(
+            'INSERT INTO users_new (' . $names . ') SELECT '
+            . implode(', ', $select) . ' FROM users'
+        );
+        $pdo->exec('DROP TABLE users');
+        $pdo->exec('ALTER TABLE users_new RENAME TO users');
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        $pdo->exec('PRAGMA foreign_keys = ON');
+        throw $error;
+    }
+    $pdo->exec('PRAGMA foreign_keys = ON');
+}
+
+function ensureReservationConfirmationColumn(PDO $pdo)
+{
+    $columns = $pdo->query('PRAGMA table_info(reservations)')->fetchAll();
+    foreach ($columns as $column) {
+        if ($column['name'] === 'confirmed_at') {
+            return;
+        }
+    }
+    $pdo->exec('ALTER TABLE reservations ADD COLUMN confirmed_at TEXT');
+}

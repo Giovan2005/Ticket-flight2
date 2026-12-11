@@ -817,7 +817,254 @@ section li > span {
     flex-direction: column;
     padding: 0.85rem 1rem;
   }
+}
 
+  .page-heading,
+  .actions,
+  .form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .page-heading {
+    margin-bottom: 1.25rem;
+  }
+
+  .page-heading h1,
+  .page-heading p {
+    margin-bottom: 0.25rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.25rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .filter-form,
+  .form-card,
+  .detail-card,
+  .summary-card,
+  .ticket-receipt {
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .filter-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-form label {
+    flex: 1 1 180px;
+  }
+
+  .form-card {
+    display: grid;
+    gap: 0.65rem;
+    max-width: 720px;
+  }
+
+  .form-card h2 {
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  .form-card label,
+  .filter-form label {
+    color: var(--navy-soft);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .form-card input,
+  .form-card select,
+  .form-card textarea,
+  .filter-form input,
+  .filter-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.6rem 0.7rem;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font: inherit;
+  }
+
+  .form-card textarea {
+    resize: vertical;
+  }
+
+  .form-card input:focus,
+  .form-card select:focus,
+  .form-card textarea:focus,
+  .filter-form input:focus,
+  .filter-form select:focus {
+    outline: 3px solid rgba(79, 70, 229, 0.2);
+    border-color: var(--primary);
+  }
+
+  .form-errors {
+    max-width: 720px;
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    color: #991b1b;
+    background: var(--danger-soft);
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+  }
+
+  .form-errors p {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .form-errors ul {
+    margin-bottom: 0;
+  }
+
+  .error {
+    color: #b91c1c;
+  }
+
+  .detail-card,
+  .summary-card,
+  .ticket-receipt {
+    margin-bottom: 1.25rem;
+  }
+
+  .detail-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .detail-list div {
+    min-width: 0;
+  }
+
+  .detail-list dt {
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .detail-list dd {
+    margin: 0.2rem 0 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-route {
+    color: var(--primary);
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .notice {
+    padding: 0.8rem 1rem;
+    color: #854d0e;
+    background: var(--warning-soft);
+    border-radius: 10px;
+  }
+
+  .btn.secondary {
+    color: var(--navy-soft);
+    background: #e2e8f0;
+  }
+
+  .btn.danger,
+  button.danger {
+    color: #fff;
+    background: var(--danger);
+  }
+
+  .danger-zone {
+    margin: 1.25rem 0;
+    padding: 1rem;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+  }
+
+  .chart-card {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.65rem 0;
+  }
+
+  .chart-label {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-track {
+    display: block;
+    height: 0.85rem;
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+
+  .chart-bar {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #06b6d4);
+    border-radius: inherit;
+  }
+
+  .chart-card > .muted {
+    margin: 1rem 0 0;
+  }
+
+  .welcome-search {
+    justify-content: stretch;
+  }
+
+  @media (max-width: 680px) {
+    .page-heading,
+    .actions {
+      align-items: stretch;
+    }
+
+    .page-heading > *,
+    .actions > * {
+      width: 100%;
+    }
+
+    .filter-form {
+      align-items: stretch;
+    }
+
+    .filter-form button {
+      width: 100%;
+    }
+  }
+
+@media (max-width: 680px) {
   header nav {
     width: 100%;
     justify-content: flex-start;

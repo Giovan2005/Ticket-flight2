@@ -104,7 +104,7 @@ function action_login() {
 }
 
 function action_logout() {
-    if (!valid_csrf(post('_csrf'))) {
+    if (!verify_csrf()) {
         Flight::response()->status(403);
         echo 'Formulaire expire. Rechargez la page et recommencez.';
         return;

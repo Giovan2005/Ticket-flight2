@@ -1,11 +1,12 @@
 erDiagram
-	USERS ||--o{ ORDERS : creates
-	CUSTOMERS ||--o{ ORDERS : places
-	CATEGORIES ||--o{ PRODUCTS : groups
-	ORDERS ||--|{ ORDER_LINES : contains
-	PRODUCTS ||--o{ ORDER_LINES : snapshots
+	USERS ||--o{ DEPARTURES : creates
+	USERS ||--o{ RESERVATIONS : creates
 	USERS ||--o{ PASSWORD_RESETS : requests
 	USERS o|--o{ AUDIT_LOGS : acts
+	ROUTES ||--o{ DEPARTURES : schedules
+	CUSTOMERS ||--o{ RESERVATIONS : contacts
+	RESERVATIONS ||--|{ TRAVEL_TICKETS : contains
+	DEPARTURES ||--o{ TRAVEL_TICKETS : serves
 
 	USERS {
 		int id PK
@@ -22,34 +23,38 @@ erDiagram
 		string phone
 		datetime deleted_at
 	}
-	CATEGORIES {
+	ROUTES {
 		int id PK
-		string name UK
-		string description
-		datetime deleted_at
-	}
-	PRODUCTS {
-		int id PK
-		int category_id FK
-		string name
-		int price_cents
+		string origin
+		string destination
+		int duration_minutes
 		bool active
 		datetime deleted_at
 	}
-	ORDERS {
+	DEPARTURES {
+		int id PK
+		int route_id FK
+		datetime departure_at
+		int capacity
+		int fare_amount
+		string status
+		int created_by FK
+	}
+	RESERVATIONS {
 		int id PK
 		int customer_id FK
 		int created_by FK
 		string status
-		datetime created_at
+		string payment_status
+		int total_amount
+		datetime confirmed_at
 	}
-	ORDER_LINES {
+	TRAVEL_TICKETS {
 		int id PK
-		int order_id FK
-		int product_id FK
-		string product_name_snapshot
-		int quantity
-		int unit_price_cents
+		int reservation_id FK
+		int departure_id FK
+		string passenger_name
+		int fare_amount
 	}
 	PASSWORD_RESETS {
 		int id PK

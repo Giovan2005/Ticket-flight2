@@ -1,6 +1,5 @@
 PRAGMA foreign_keys = ON;
 
--- First table: accounts used by authentication.
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -8,6 +7,11 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'user'
         CHECK (role IN ('user', 'manager', 'admin')),
+    lang TEXT NOT NULL DEFAULT 'fr',
+    notify_email INTEGER NOT NULL DEFAULT 1 CHECK (notify_email IN (0, 1)),
+    email_verified_at TEXT,
+    verify_token TEXT,
+    pending_email TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -21,43 +25,57 @@ CREATE TABLE IF NOT EXISTS customers (
     deleted_at TEXT
 );
 
-CREATE TABLE IF NOT EXISTS categories (
+CREATE TABLE IF NOT EXISTS routes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE,
-    description TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TEXT
-);
-
-CREATE TABLE IF NOT EXISTS products (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
-    name TEXT NOT NULL,
-    description TEXT,
-    price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+    origin TEXT NOT NULL,
+    destination TEXT NOT NULL,
+    duration_minutes INTEGER CHECK (duration_minutes IS NULL OR duration_minutes > 0),
     active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TEXT
+    deleted_at TEXT,
+    UNIQUE (origin COLLATE NOCASE, destination COLLATE NOCASE),
+    CHECK (length(trim(origin)) > 0),
+    CHECK (length(trim(destination)) > 0),
+    CHECK (origin COLLATE NOCASE <> destination COLLATE NOCASE)
 );
 
-CREATE TABLE IF NOT EXISTS orders (
+CREATE TABLE IF NOT EXISTS departures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    route_id INTEGER NOT NULL REFERENCES routes(id) ON DELETE RESTRICT,
+    departure_at TEXT NOT NULL,
+    capacity INTEGER NOT NULL CHECK (capacity > 0),
+    fare_amount INTEGER NOT NULL CHECK (fare_amount >= 0),
+    status TEXT NOT NULL DEFAULT 'scheduled'
+        CHECK (status IN ('scheduled', 'cancelled', 'completed')),
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (route_id, departure_at)
+);
+
+CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
     created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
     status TEXT NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'confirmed', 'completed', 'cancelled')),
+        CHECK (status IN ('pending', 'confirmed', 'cancelled')),
+    payment_status TEXT NOT NULL DEFAULT 'unpaid'
+        CHECK (payment_status IN ('unpaid', 'paid')),
+    total_amount INTEGER NOT NULL CHECK (total_amount >= 0),
+    confirmed_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS order_lines (
+CREATE TABLE IF NOT EXISTS travel_tickets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
-    product_name_snapshot TEXT NOT NULL,
-    quantity INTEGER NOT NULL CHECK (quantity > 0),
-    unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0)
+    reservation_id INTEGER NOT NULL REFERENCES reservations(id) ON DELETE RESTRICT,
+    departure_id INTEGER NOT NULL REFERENCES departures(id) ON DELETE RESTRICT,
+    passenger_name TEXT NOT NULL,
+    fare_amount INTEGER NOT NULL CHECK (fare_amount >= 0),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (length(trim(passenger_name)) > 0)
 );
 
 CREATE TABLE IF NOT EXISTS password_resets (
@@ -79,52 +97,16 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
-CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id);
-CREATE INDEX IF NOT EXISTS idx_orders_created_by ON orders(created_by);
-CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at);
-CREATE INDEX IF NOT EXISTS idx_order_lines_order_id ON order_lines(order_id);
-CREATE INDEX IF NOT EXISTS idx_order_lines_product_id ON order_lines(product_id);
+CREATE INDEX IF NOT EXISTS idx_customers_deleted_at ON customers(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_routes_active ON routes(active, deleted_at);
+CREATE INDEX IF NOT EXISTS idx_departures_route_date ON departures(route_id, departure_at);
+CREATE INDEX IF NOT EXISTS idx_departures_date_status ON departures(departure_at, status);
+CREATE INDEX IF NOT EXISTS idx_reservations_owner ON reservations(created_by, created_at);
+CREATE INDEX IF NOT EXISTS idx_reservations_customer ON reservations(customer_id);
+CREATE INDEX IF NOT EXISTS idx_reservations_status ON reservations(status, payment_status);
+CREATE INDEX IF NOT EXISTS idx_travel_tickets_departure ON travel_tickets(departure_id);
+CREATE INDEX IF NOT EXISTS idx_travel_tickets_reservation ON travel_tickets(reservation_id);
 CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets(user_id);
 CREATE INDEX IF NOT EXISTS idx_password_resets_expiry ON password_resets(expires_at);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin','user')),
-  lang TEXT NOT NULL DEFAULT 'fr',
-  notify_email INTEGER NOT NULL DEFAULT 1,
-  email_verified_at TEXT,
-  verify_token TEXT,
-  pending_email TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS tickets (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','closed')),
-  priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low','medium','high')),
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT,
-  deleted_at TEXT
-);
-
-CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
-CREATE INDEX IF NOT EXISTS idx_tickets_deleted ON tickets(deleted_at);
-
-CREATE TABLE IF NOT EXISTS audit_log (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER,
-  action TEXT NOT NULL,
-  ticket_id INTEGER,
-  details TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_audit_ticket ON audit_log(ticket_id);

@@ -12,7 +12,15 @@ $app = Flight::app();
 $app->set('flight.views.path', __DIR__ . '/views');
 $app->set('flight.views.extension', '.php');
 
-Flight::register('db', 'PDO', array('sqlite:' . $root . '/data/app.sqlite'), function($pdo) {
+$configuredPath = getenv('TICKETO_DB_PATH');
+$databasePath = $configuredPath !== false && $configuredPath !== ''
+    ? $configuredPath
+    : $root . '/data/app.sqlite';
+if ($databasePath[0] !== DIRECTORY_SEPARATOR) {
+    $databasePath = $root . '/' . $databasePath;
+}
+
+Flight::register('db', 'PDO', array('sqlite:' . $databasePath), function($pdo) {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA foreign_keys = ON');

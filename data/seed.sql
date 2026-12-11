@@ -1,13 +1,20 @@
-INSERT OR IGNORE INTO categories (id, name, description)
+INSERT OR IGNORE INTO routes (origin, destination, duration_minutes)
 VALUES
-	(1, 'Accessoires', 'Articles de demonstration'),
-	(2, 'Fournitures', 'Fournitures de demonstration');
+    ('Antananarivo', 'Antsirabe', 240),
+    ('Antananarivo', 'Toamasina', 420),
+    ('Fianarantsoa', 'Ambositra', 180);
 
-INSERT OR IGNORE INTO products (id, category_id, name, description, price_cents)
-VALUES
-	(1, 1, 'Sac reutilisable', 'Produit fictif pour les essais', 1250),
-	(2, 2, 'Carnet', 'Produit fictif pour les essais', 450);
+INSERT OR IGNORE INTO departures (route_id, departure_at, capacity, fare_amount)
+SELECT id, datetime('now', '+1 day', 'start of day', '+6 hours'), 18, 25000
+FROM routes
+WHERE origin = 'Antananarivo' AND destination = 'Antsirabe';
 
-INSERT OR IGNORE INTO customers (id, name, email, phone)
-VALUES
-	(1, 'Client de demonstration', 'demo@example.invalid', NULL);
+INSERT OR IGNORE INTO departures (route_id, departure_at, capacity, fare_amount)
+SELECT id, datetime('now', '+2 days', 'start of day', '+7 hours'), 18, 50000
+FROM routes
+WHERE origin = 'Antananarivo' AND destination = 'Toamasina';
+
+INSERT OR IGNORE INTO departures (route_id, departure_at, capacity, fare_amount)
+SELECT id, datetime('now', '+3 days', 'start of day', '+8 hours'), 15, 15000
+FROM routes
+WHERE origin = 'Fianarantsoa' AND destination = 'Ambositra';

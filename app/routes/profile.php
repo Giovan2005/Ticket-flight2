@@ -71,7 +71,7 @@ function action_profile_password() {
 	$st->execute(array($user['id']));
 
 	session_regenerate_id(true);
-	$_SESSION['csrf'] = bin2hex(random_bytes(32));
+	$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 	$_SESSION['last'] = time();
 	audit_log('password_changed', 'user', (int) $user['id']);
 	flash('success', 'Mot de passe modifié.');
